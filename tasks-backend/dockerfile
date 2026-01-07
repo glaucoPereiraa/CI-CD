@@ -1,0 +1,28 @@
+FROM maven:3.9.12-amazoncorretto-25-alpine
+RUN mkdir /opt/app
+COPY ./.mvn/wrapper/maven-wrapper.jar /opt/app
+
+
+FROM maven:3.9.9-eclipse-temurin-17
+
+WORKDIR /usr/src/mymaven
+
+COPY pom.xml .
+RUN mvn dependency:go-offline
+
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+
+WORKDIR /build
+
+COPY pom.xml .
+RUN mvn dependency:go-offline
+
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+
+$ docker run -it --rm --name my-maven-project -v "$(pwd)":/usr/src/mymaven -w /usr/src/mymaven maven:3.3-jdk-8 mvn clean install

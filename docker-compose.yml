@@ -1,0 +1,37 @@
+services:
+  tomcat:
+    build:
+      context: .
+      dockerfile: tomcat/dockerfile
+    platform: linux/amd64
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8888:8080"
+    networks:
+      - ci-cd
+
+  dbpostgress:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbpostgres:/var/lib/postgresql/18/data
+    networks:
+      - ci-cd
+
+networks:
+  ci-cd:
+    driver: bridge
+
+volumes:
+  dbpostgres:
+    driver: local
